@@ -1,0 +1,13 @@
+# Secrets
+.env
+*.key
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS cruft
+.DS_Store
+Thumbs.db
