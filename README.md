@@ -23,8 +23,18 @@ to get it. Inside one call per company, the model:
 
 A confidence gate in code backs this up: any answer below the configured
 confidence floor is forced to `unverified` before it reaches the output file. In
-this run, 8 of the 50 companies carry at least one `unverified` field, because no
-primary source phone line could be confirmed for them.
+this run, 8 of the 50 companies carry at least one `unverified` field. Seven are
+phone numbers with no primary source main line. The eighth is Sonder, a low
+confidence entity with no standalone footprint, so the gate holds its
+headquarters, phone, and website all as `unverified`.
+
+A note on confidence, so the labels are read honestly. A `high` row means the
+headquarters and website were confirmed against the brand's own sources. A
+`medium` row usually means the phone line is a shared corporate or parent-site
+number rather than a brand-dedicated line, or the main line could not be pinned
+to a primary source. Read the `reasoning` column on any row before treating a
+value as gospel. The point of this tool is calibrated confidence, not the
+illusion of certainty.
 
 ## The brand vs parent rule
 
@@ -51,9 +61,9 @@ the output rather than clobbering a previous run.
 | File | Purpose |
 |------|---------|
 | `starter-companies.csv` | Input, one company name per row. 50 outdoor gear and apparel companies. |
-| `enrich_companies.py` | The agent. Reads the input, enriches each row, writes the output. |
+| `enrich_companies.py` | The agent. Reads the input, enriches each row, writes the CSV output. |
 | `companies_enriched.csv` | Output. HQ, phone, website, plus the resolved entity, a confidence label, and the model's reasoning. |
-| `companies_enriched.xlsx` | The same output as an Excel workbook, with unverified cells highlighted. |
+| `companies_enriched.xlsx` | A convenience Excel copy of the same output, provided in this repo for easy viewing. The script writes the CSV; this workbook was exported separately. |
 | `reflection.pdf` | One page reflection on tools, prompt and code structure, and the challenges handled. |
 | `requirements.txt` | Python dependencies. |
 

@@ -38,7 +38,7 @@ from anthropic import Anthropic
 MODEL = os.environ.get("AUGMENTOR_MODEL", "claude-sonnet-4-5")
 
 # The one design decision worth tuning by hand: how strict the "do not guess"
-# gate is. A confidence at or below this label forces the field to "unverified".
+# gate is. A confidence strictly below this label forces the field to "unverified".
 # Raise it to be stricter (more unverified, zero hallucination risk); lower it to
 # let medium-confidence answers through. See the reflection for the trade-off.
 MIN_CONFIDENCE_TO_COMMIT = "medium"  # one of: low, medium, high
@@ -157,11 +157,17 @@ def enrich_one(client: Anthropic, company: str) -> EnrichedRow:
 def read_companies(path: str) -> list[str]:
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
+        if not reader.fieldnames:
+            print("\nInput file has no header row. Nothing to read.", flush=True)
+            return []
         col = reader.fieldnames[0]
         return [r[col].strip() for r in reader if r[col].strip()]
 
 
 def write_enriched(path: str, rows: list[EnrichedRow]) -> None:
+    if not rows:
+        print("\nNo rows to write (input was empty). Nothing written.", flush=True)
+        return
     if os.path.exists(path):
         # Never overwrite silently. Version the run instead.
         base, ext = os.path.splitext(path)
